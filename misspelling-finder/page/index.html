@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gujarati misspelling review</title>
+<meta name="claude:search" content="A review tool for Gujarati spelling. It shows a word that is probably misspelled beside the word it probably stands for, highlights the difference, and gives real sentences from Gujarati Wikipedia. The reader answers Misspelled, Correct word or Not sure, can search the word list, and copies or downloads a report. Plain black and white layout with large Gujarati words.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="web.css">
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<header>
+  <h1>Gujarati misspelling review</h1>
+  <p id="save" role="status" data-state="checking"><span id="save-text">Checking saved answers…</span> <ui-button id="retry" hidden><button type="button">Try again</button></ui-button></p>
+</header>
+
+<p id="loading">Loading words… <span id="bytes"></span></p>
+
+<main id="app" hidden>
+  <ui-progress id="progress" min="0" max="100" value="0" aria-label="Words judged">
+    <ui-progress-track><ui-progress-indicator></ui-progress-indicator></ui-progress-track>
+  </ui-progress>
+  <p id="count"></p>
+
+  <ui-tabs id="tabs" default-value="review">
+    <ui-tabs-list aria-label="Views">
+      <ui-tabs-tab value="review"><button type="button">Review</button></ui-tabs-tab>
+      <ui-tabs-tab value="list"><button type="button">Word list</button></ui-tabs-tab>
+      <ui-tabs-tab value="report"><button type="button">Report</button></ui-tabs-tab>
+    </ui-tabs-list>
+
+    <ui-tabs-panel value="review" keep-mounted>
+      <p id="queue" hidden><span id="queue-text"></span> <ui-button id="queue-all"><button type="button">Review all words</button></ui-button></p>
+      <nav aria-label="Words">
+        <ui-button id="prev"><button type="button">Previous</button></ui-button>
+        <span id="place"></span>
+        <ui-button id="undo" disabled><button type="button">Undo</button></ui-button>
+        <ui-button id="next"><button type="button">Next</button></ui-button>
+      </nav>
+
+      <section id="pair" aria-live="polite">
+        <div class="side found">
+          <h2>As written</h2>
+          <p class="word" id="found" lang="gu"></p>
+          <p class="uses" id="found-uses"></p>
+        </div>
+        <div class="side right">
+          <h2 id="right-label">Probably meant</h2>
+          <p class="word" id="right" lang="gu"></p>
+          <p class="uses" id="right-uses"></p>
+        </div>
+      </section>
+      <p id="change"></p>
+
+      <div id="answer">
+        <ui-toggle-group id="verdict" aria-label="Your answer">
+          <ui-toggle value="misspelled"><button type="button">Misspelled <kbd>1</kbd></button></ui-toggle>
+          <ui-toggle value="correct"><button type="button">Correct word <kbd>2</kbd></button></ui-toggle>
+          <ui-toggle value="unsure"><button type="button">Not sure <kbd>3</kbd></button></ui-toggle>
+        </ui-toggle-group>
+      </div>
+
+      <section>
+        <h2>Where it is used</h2>
+        <div id="sentences"></div>
+        <p id="forms" hidden></p>
+        <p id="listed" hidden>The word as written is in this project’s word list, so it may be correct.</p>
+      </section>
+
+      <form id="fix">
+        <ui-field>
+          <ui-field-label>Meant a different word?</ui-field-label>
+          <ui-input id="fix-value"><input id="fix-input" lang="gu" autocomplete="off" spellcheck="false" placeholder="Type the right word"></ui-input>
+        </ui-field>
+        <ui-button><button type="submit">Use this word</button></ui-button>
+        <ui-button id="fix-clear" hidden><button type="button">Back to the suggestion</button></ui-button>
+      </form>
+      <p class="keys">Keyboard: 1, 2 and 3 to answer, N for next, P for previous, U to undo.</p>
+    </ui-tabs-panel>
+
+    <ui-tabs-panel value="list" keep-mounted>
+      <div id="filters">
+        <ui-field>
+          <ui-field-label>Search</ui-field-label>
+          <ui-input id="search"><input id="search-input" type="search" autocomplete="off" placeholder="Any part of a word"></ui-input>
+        </ui-field>
+        <div><ui-select id="by-answer" default-value="any">
+          <ui-select-label>Answer</ui-select-label>
+          <ui-select-trigger><button type="button"><ui-select-value></ui-select-value></button></ui-select-trigger>
+          <ui-select-content hidden>
+            <ui-select-item value="any">Any</ui-select-item>
+            <ui-select-item value="none">Not judged yet</ui-select-item>
+            <ui-select-item value="misspelled">Misspelled</ui-select-item>
+            <ui-select-item value="correct">Correct word</ui-select-item>
+            <ui-select-item value="unsure">Not sure</ui-select-item>
+          </ui-select-content>
+        </ui-select></div>
+        <div><ui-select id="by-kind" default-value="any">
+          <ui-select-label>Difference</ui-select-label>
+          <ui-select-trigger><button type="button"><ui-select-value></ui-select-value></button></ui-select-trigger>
+          <ui-select-content hidden>
+            <ui-select-item value="any">Any</ui-select-item>
+            <ui-select-item value="length">Short or long ઇ, ઉ</ui-select-item>
+            <ui-select-item value="anusvara">Anusvara</ui-select-item>
+            <ui-select-item value="virama">Half letter</ui-select-item>
+            <ui-select-item value="letter">Similar letter</ui-select-item>
+            <ui-select-item value="vowel">Similar vowel</ui-select-item>
+            <ui-select-item value="sign">Other sign</ui-select-item>
+            <ui-select-item value="swap">Swapped order</ui-select-item>
+            <ui-select-item value="double">Repeated letter</ui-select-item>
+            <ui-select-item value="other">Other</ui-select-item>
+          </ui-select-content>
+        </ui-select></div>
+      </div>
+      <div class="bar"><p id="matches" role="status"></p><ui-button id="review-these"><button type="button">Review these</button></ui-button></div>
+      <table>
+        <thead><tr><th>As written</th><th>Probably meant</th><th class="num">Uses</th><th>Answer</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <ui-button id="more"><button type="button">Show more</button></ui-button>
+    </ui-tabs-panel>
+
+    <ui-tabs-panel value="report" keep-mounted>
+      <dl id="totals"></dl>
+      <div class="bar">
+        <ui-button id="copy"><button type="button" data-variant="solid">Copy report</button></ui-button>
+        <ui-button id="download" hidden><button type="button">Download CSV</button></ui-button>
+        <p id="report-note" role="status"></p>
+      </div>
+      <ui-textarea id="report-box"><textarea id="report-text" readonly rows="14" aria-label="Report"></textarea></ui-textarea>
+    </ui-tabs-panel>
+  </ui-tabs>
+</main>
+
+<footer>
+  <p>Words were matched by a script, so some suggestions are wrong. Sentences are from <a href="https://gu.wikipedia.org/">Gujarati Wikipedia</a>, under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Some are shortened, marked with “…”.</p>
+</footer>
+
+<script type="module" src="https://cdn.jsdelivr.net/npm/@ui-sdk/web@0.1.0-beta.26/browser/web.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

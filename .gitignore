@@ -1,3 +1,6 @@
 __pycache__/
 downloads/
 *.xml.bz2
+misspelling-finder/words.tsv
+misspelling-finder/sentences.tsv
+misspelling-finder/candidates.json
