@@ -87,6 +87,11 @@ build uses; to test with real Hunspell:
 echo "પુત્રોને સક્રીય" | hunspell -d ./gu_IN -l
 ```
 
+Finding misspelled words
+========================
+
+`misspelling-finder/` lists likely misspelled words with the word each one probably stands for, and has a page where a Gujarati reader can judge them. See [its README](misspelling-finder/README.md).
+
 LICENSE
 =======
 
