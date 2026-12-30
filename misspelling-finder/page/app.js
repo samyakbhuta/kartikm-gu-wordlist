@@ -8,7 +8,7 @@ const LABEL = { misspelled: 'Misspelled', correct: 'Correct word', unsure: 'Not 
 const el = (tag, text, props) => Object.assign(document.createElement(tag), { textContent: text ?? '' }, props);
 const btn = id => $(id).querySelector('button');
 const view = { q: '', answer: 'any', kind: 'any', shown: 50 };
-let words = [], byKey = new Map(), queue = [], at = 0, filtered = false, history = [], store;
+let words = [], byKey = new Map(), queue = [], at = 0, filtered = false, history = [], opened = null, store;
 
 const verdict = w => store.get(w.k)?.v || null;
 const own = w => store.get(w.k)?.c || '';
@@ -146,6 +146,16 @@ function drawReport() {
   $('report-note').textContent = '';
 }
 
+// Saved answers can arrive after the page opens. If the reader has done nothing yet, move on to the first word with no answer.
+function arrived() {
+  if (!words.length) return;
+  if (opened !== null && at === opened && !filtered && !history.length && !$('fix-input').value && verdict(queue[at])) {
+    go(Math.max(0, words.findIndex(w => !verdict(w))));
+    opened = at;
+  }
+  draw();
+}
+
 function draw() { drawCount(); drawReview(); drawList(); drawReport(); }
 function tab(name) { $('tabs').value = name; shown(name); }
 function shown(name) { ({ review: drawReview, list: drawList, report: drawReport })[name]?.(); }
@@ -228,13 +238,14 @@ async function start(was) {
   }
   byKey = new Map(words.map((w, i) => [w.k, i]));
   await Promise.all(['ui-tabs', 'ui-toggle-group', 'ui-progress', 'ui-input', 'ui-select', 'ui-button'].map(t => customElements.whenDefined(t)));
-  store = openStore(() => words.length && draw(), savedState);
+  store = openStore(() => $('app').hidden || arrived(), savedState);
   showAll();
   $('loading').hidden = true;
   $('app').hidden = false;
   bind();
   const first = words.findIndex(w => !verdict(w));
   go(byKey.get(was?.key) ?? Math.max(0, first));
+  if (!was?.key) opened = at;
   if (was?.draft) $('fix-value').value = was.draft;
   if (was?.q) { view.q = was.q; $('search').value = was.q; }
   if (was?.tab) tab(was.tab);
